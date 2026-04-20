@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賽車遊戲</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .game-container {
+            position: relative;
+            width: 400px;
+            height: 600px;
+            background: #2d2d44;
+            border: 4px solid #4a4a6a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .road {
+            position: absolute;
+            width: 300px;
+            height: 100%;
+            left: 50px;
+            background: #3d3d5c;
+            overflow: hidden;
+        }
+
+        .lane-marker {
+            position: absolute;
+            width: 4px;
+            height: 40px;
+            background: #fff;
+            left: 148px;
+            animation: laneMove 0.5s linear infinite;
+        }
+
+        @keyframes laneMove {
+            0% { top: -40px; }
+            100% { top: 600px; }
+        }
+
+        .car {
+            position: absolute;
+            width: 40px;
+            height: 70px;
+            border-radius: 8px;
+        }
+
+        .player-car {
+            bottom: 30px;
+            left: 130px;
+            background: linear-gradient(180deg, #ff4444 0%, #cc0000 100%);
+            box-shadow: 0 4px 15px rgba(255, 68, 68, 0.5);
+        }
+
+        .player-car::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 5px;
+            width: 30px;
+            height: 15px;
+            background: #88ccff;
+            border-radius: 3px;
+        }
+
+        .player-car::after {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            left: 5px;
+            width: 30px;
+            height: 8px;
+            background: #ffcc00;
+            border-radius: 2px;
+        }
+
+        .enemy-car {
+            background: linear-gradient(180deg, #44ff44 0%, #00cc00 100%);
+            box-shadow: 0 4px 15px rgba(68, 255, 68, 0.5);
+        }
+
+        .enemy-car::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 5px;
+            width: 30px;
+            height: 15px;
+            background: #88ccff;
+            border-radius: 3px;
+        }
+
+        .enemy-car::after {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            left: 5px;
+            width: 30px;
+            height: 8px;
+            background: #ff4444;
+            border-radius: 2px;
+        }
+
+        .score-board {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #fff;
+            font-size: 18px;
+            z-index: 10;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        .start-screen, .game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1 {
+            color: #ff4444;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #ff4444;
+        }
+
+        .game-over-screen h1 {
+            color: #ff4444;
+        }
+
+        p {
+            color: #aaa;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(180deg, #ff4444 0%, #cc0000 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.7);
+        }
+
+        .score-final {
+            color: #fff;
+            font-size: 24px;
+            margin: 20px 0;
+        }
+
+        .road-border {
+            position: absolute;
+            width: 10px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                #ff4444 0px,
+                #ff4444 20px,
+                #fff 20px,
+                #fff 40px
+            );
+        }
+
+        .road-border.left {
+            left: 40px;
+        }
+
+        .road-border.right {
+            right: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="score-board">分數: <span id="score">0</span></div>
+        
+        <div class="road">
+            <div class="road-border left"></div>
+            <div class="road-border right"></div>
+            <div class="lane-marker" style="top: 0px;"></div>
+            <div class="lane-marker" style="top: 100px; animation-delay: 0.25s;"></div>
+            <div class="lane-marker" style="top: 200px; animation-delay: 0.1s;"></div>
+            <div class="lane-marker" style="top: 300px; animation-delay: 0.35s;"></div>
+            <div class="lane-marker" style="top: 400px; animation-delay: 0.15s;"></div>
+            <div class="lane-marker" style="top: 500px; animation-delay: 0.4s;"></div>
+            
+            <div class="car player-car" id="playerCar"></div>
+        </div>
+
+        <div class="start-screen" id="startScreen">
+            <h1>🏎️ 賽車遊戲</h1>
+            <p>使用 ⬅️ ➡️ 方向鍵移動</p>
+            <p>避開障礙車輛</p>
+            <button class="btn" onclick="startGame()">開始遊戲</button>
+        </div>
+
+        <div class="game-over-screen hidden" id="gameOverScreen">
+            <h1>遊戲結束</h1>
+            <div class="score-final">最終分數: <span id="finalScore">0</span></div>
+            <button class="btn" onclick="startGame()">重新開始</button>
+        </div>
+    </div>
+
+    <script>
+        const road = document.querySelector('.road');
+        const playerCar = document.getElementById('playerCar');
+        const scoreDisplay = document.getElementById('score');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+
+        let playerX = 130;
+        let score = 0;
+        let gameRunning = false;
+        let enemies = [];
+        let speed = 5;
+        let spawnRate = 1500;
+        let keys = {};
+
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            
+            enemies.forEach(enemy => enemy.remove());
+            enemies = [];
+            
+            playerX = 130;
+            playerCar.style.left = playerX + 'px';
+            score = 0;
+            speed = 5;
+            spawnRate = 1500;
+            scoreDisplay.textContent = score;
+            
+            gameRunning = true;
+            gameLoop();
+            spawnEnemy();
+        }
+
+        function spawnEnemy() {
+            if (!gameRunning) return;
+
+            const enemy = document.createElement('div');
+            enemy.className = 'car enemy-car';
+            
+            const lanes = [55, 130, 205];
+            const lane = lanes[Math.floor(Math.random() * lanes.length)];
+            
+            enemy.style.left = lane + 'px';
+            enemy.style.top = '-70px';
+            
+            road.appendChild(enemy);
+            enemies.push({ element: enemy, x: lane, y: -70 });
+
+            setTimeout(spawnEnemy, spawnRate);
+        }
+
+        function updatePlayer() {
+            if (keys['ArrowLeft'] && playerX > 55) {
+                playerX -= 7;
+            }
+            if (keys['ArrowRight'] && playerX < 205) {
+                playerX += 7;
+            }
+            playerCar.style.left = playerX + 'px';
+        }
+
+        function updateEnemies() {
+            enemies.forEach((enemy, index) => {
+                enemy.y += speed;
+                enemy.element.style.top = enemy.y + 'px';
+
+                const playerRect = playerCar.getBoundingClientRect();
+                const enemyRect = enemy.element.getBoundingClientRect();
+
+                if (!(enemyRect.right < playerRect.left || 
+                      enemyRect.left > playerRect.right || 
+                      enemyRect.bottom < playerRect.top || 
+                      enemyRect.top > playerRect.bottom)) {
+                    gameOver();
+                }
+
+                if (enemy.y > 600) {
+                    enemy.element.remove();
+                    enemies.splice(index, 1);
+                    score += 10;
+                    scoreDisplay.textContent = score;
+
+                    if (score % 50 === 0) {
+                        speed += 0.5;
+                        spawnRate = Math.max(500, spawnRate - 100);
+                    }
+                }
+            });
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            updatePlayer();
+            updateEnemies();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            finalScoreDisplay.textContent = score;
+            gameOverScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
